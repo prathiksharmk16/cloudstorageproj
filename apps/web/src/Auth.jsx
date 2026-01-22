@@ -4,13 +4,16 @@ import api from "./api";
 export default function Auth({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState("login");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
     setError("");
+    setSuccess("");
     setLoading(true);
 
     try {
@@ -25,12 +28,21 @@ export default function Auth({ onLogin }) {
       const token = res.data?.token;
       if (!token) throw new Error("Token missing");
 
-      localStorage.setItem("token", token);
-      onLogin(token);
+      // 🔹 LOGIN
+      if (mode === "login") {
+        localStorage.setItem("token", token);
+        onLogin(token);
+      }
+
+      // 🔹 REGISTER
+      if (mode === "register") {
+        setSuccess("Account created successfully. Please login.");
+        setMode("login");
+        setPassword("");
+      }
+
     } catch (err) {
-      setError(
-        err.response?.data?.error || "Authentication failed"
-      );
+      setError(err.response?.data?.error || "Authentication failed");
     } finally {
       setLoading(false);
     }
@@ -39,67 +51,64 @@ export default function Auth({ onLogin }) {
   return (
     <div style={styles.page}>
       <div style={styles.card}>
-        <h1 style={styles.title}>Welcome Back!</h1>
+        <h2 style={styles.title}>
+          {mode === "login" ? "Login" : "Sign Up"}
+        </h2>
 
         {error && <p style={styles.error}>{error}</p>}
+        {success && <p style={styles.success}>{success}</p>}
 
         <form onSubmit={submit}>
-          {/* EMAIL */}
-          <div style={styles.inputBox}>
-            <span style={styles.icon}>👤</span>
+          <label style={styles.label}>Email</label>
+          <input
+            type="email"
+            placeholder="Enter email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+            style={styles.input}
+          />
+
+          <label style={styles.label}>Password</label>
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            required
+            style={styles.input}
+          />
+
+          <div style={styles.checkboxRow}>
             <input
-              style={styles.input}
-              type="email"
-              placeholder="Email or Username"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
+              type="checkbox"
+              checked={showPassword}
+              onChange={e => setShowPassword(e.target.checked)}
             />
+            <span style={styles.checkboxText}>Show Password</span>
           </div>
 
-          {/* PASSWORD */}
-          <div style={styles.inputBox}>
-            <span style={styles.icon}>🔒</span>
-            <input
-              style={styles.input}
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-            />
-            <span style={styles.forgot}>Forgot Password?</span>
-          </div>
-
-          {/* BUTTON */}
-          <button style={styles.loginBtn} disabled={loading}>
+          <button type="submit" style={styles.button} disabled={loading}>
             {loading
               ? "Please wait..."
               : mode === "login"
-              ? "Login"
-              : "Sign Up"}
+              ? "SIGN IN"
+              : "SIGN UP"}
           </button>
         </form>
 
-        {/* SWITCH */}
         <div style={styles.switch}>
           {mode === "login" ? (
             <>
-              Don’t have an account?{" "}
-              <span
-                style={styles.link}
-                onClick={() => setMode("register")}
-              >
-                Sign Up
+              Don&apos;t have an account?{" "}
+              <span style={styles.link} onClick={() => setMode("register")}>
+                Sign up
               </span>
             </>
           ) : (
             <>
               Already have an account?{" "}
-              <span
-                style={styles.link}
-                onClick={() => setMode("login")}
-              >
+              <span style={styles.link} onClick={() => setMode("login")}>
                 Login
               </span>
             </>
@@ -118,74 +127,69 @@ const styles = {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    background: "#f9fafb" // clean light background
+    background: "#0f8aa1"
   },
   card: {
-    width: "380px",
-    background: "#ffffff",
-    borderRadius: "16px",
-    padding: "28px",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.12)"
+    width: "420px",
+    background: "#fff",
+    borderRadius: "12px",
+    padding: "32px",
+    boxShadow: "0 20px 40px rgba(0,0,0,0.25)"
   },
   title: {
     textAlign: "center",
     marginBottom: "20px",
-    fontSize: "28px",
-    fontWeight: "700",
-    color: "#1f2937"
+    fontSize: "26px"
+  },
+  label: {
+    display: "block",
+    marginBottom: "6px",
+    fontWeight: "600"
+  },
+  input: {
+    width: "100%",
+    padding: "12px",
+    marginBottom: "16px",
+    borderRadius: "4px",
+    border: "1px solid #ddd",
+    fontSize: "14px"
+  },
+  checkboxRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    marginBottom: "18px"
+  },
+  checkboxText: {
+    fontSize: "14px"
+  },
+  button: {
+    width: "100%",
+    padding: "14px",
+    background: "#0f8aa1",
+    color: "#fff",
+    border: "none",
+    fontSize: "15px",
+    cursor: "pointer"
+  },
+  switch: {
+    marginTop: "18px",
+    textAlign: "center",
+    fontSize: "14px"
+  },
+  link: {
+    color: "#0f8aa1",
+    cursor: "pointer",
+    fontWeight: "600"
   },
   error: {
     color: "red",
     textAlign: "center",
     marginBottom: "10px"
   },
-  inputBox: {
-    display: "flex",
-    alignItems: "center",
-    border: "1px solid #d1d5db",
-    borderRadius: "10px",
-    padding: "10px",
-    marginBottom: "14px",
-    position: "relative",
-    background: "#fff"
-  },
-  icon: {
-    marginRight: "8px",
-    fontSize: "18px"
-  },
-  input: {
-    border: "none",
-    outline: "none",
-    width: "100%",
-    fontSize: "15px"
-  },
-  forgot: {
-    position: "absolute",
-    right: "10px",
-    fontSize: "12px",
-    color: "#2563eb",
-    cursor: "pointer"
-  },
-  loginBtn: {
-    width: "100%",
-    padding: "12px",
-    borderRadius: "10px",
-    border: "none",
-    background: "linear-gradient(180deg, #3b82f6, #2563eb)",
-    color: "#fff",
-    fontSize: "16px",
-    cursor: "pointer",
-    marginTop: "6px"
-  },
-  switch: {
+  success: {
+    color: "green",
     textAlign: "center",
-    marginTop: "16px",
-    fontSize: "14px",
-    color: "#374151"
-  },
-  link: {
-    color: "#2563eb",
-    cursor: "pointer",
-    fontWeight: "600"
+    marginBottom: "10px"
   }
 };

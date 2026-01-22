@@ -1,4 +1,0 @@
-.env
-apps/api/.env
-apps/web/.env
-node_modules
