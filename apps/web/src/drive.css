@@ -1,0 +1,118 @@
+/* ===== Layout ===== */
+.drive-layout {
+  display: flex;
+  height: 100vh;
+  background: #f8fafc;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.sidebar {
+  width: 220px;
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ===== Main ===== */
+.content {
+  flex: 1;
+  padding: 20px 30px;
+}
+
+/* ===== Top Bar ===== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.search {
+  width: 320px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid #d1d5db;
+  outline: none;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+/* ===== Header ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.header input {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+/* ===== List ===== */
+.list {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.row:hover {
+  background: #f9fafb;
+}
+
+.row span {
+  cursor: pointer;
+}
+
+/* ===== Menu ===== */
+.menu {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  padding: 8px;
+  z-index: 50;
+}
+
+.menu div {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.menu div:hover {
+  background: #f1f5f9;
+}
+
+/* ===== Drag ===== */
+.drop-zone {
+  padding: 20px;
+  border: 2px dashed #3b82f6;
+  border-radius: 10px;
+  text-align: center;
+  margin-bottom: 15px;
+}
